@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>n8n Workflow Analytics | Professional Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+            --info-color: #06b6d4;
+            --dark-bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+            
+            /* Natural Color Gradients */
+            --forest-green: linear-gradient(135deg, #2d5016 0%, #4a7c59 100%);
+            --ocean-blue: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            --sunset-orange: linear-gradient(135deg, #ea580c 0%, #fb923c 100%);
+            --earth-brown: linear-gradient(135deg, #92400e 0%, #d97706 100%);
+            --sky-blue: linear-gradient(135deg, #0369a1 0%, #0ea5e9 100%);
+            --natural-green: linear-gradient(135deg, #166534 0%, #22c55e 100%);
+            --warm-red: linear-gradient(135deg, #dc2626 0%, #f87171 100%);
+            --deep-purple: linear-gradient(135deg, #7c2d12 0%, #a855f7 100%);
+            
+            /* Natural Rainbow */
+            --natural-rainbow: linear-gradient(45deg, #dc2626, #ea580c, #d97706, #eab308, #22c55e, #06b6d4, #3b82f6, #8b5cf6);
+            
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --gradient-4: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --gradient-5: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --rainbow-gradient: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #feca57, #ff9ff3, #54a0ff);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .nav-menu {
+            padding: 1.5rem 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary-color);
+            border-left-color: var(--primary-color);
+        }
+
+        .main-content {
+            margin-left: 280px;
+            min-height: 100vh;
+            background: var(--dark-bg);
+        }
+
+        .header {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: var(--natural-rainbow);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: #22c55e;
+            animation: rainbow 4s ease-in-out infinite;
+        }
+
+        @keyframes rainbow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .header-content {
+            flex: 1;
+        }
+
+        .header-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin: 0.25rem 0 0 0;
+            font-weight: 400;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .refresh-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .refresh-btn:hover {
+            background: #5856eb;
+            transform: translateY(-1px);
+        }
+
+        .dashboard-content {
+            padding: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-1);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .stat-card:nth-child(1) .stat-value {
+            background: var(--forest-green);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: #22c55e;
+        }
+
+        .stat-card:nth-child(2) .stat-value {
+            background: var(--ocean-blue);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: #3b82f6;
+        }
+
+        .stat-card:nth-child(3) .stat-value {
+            background: var(--sunset-orange);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: #fb923c;
+        }
+
+        .stat-card:nth-child(4) .stat-value {
+            background: var(--earth-brown);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: #d97706;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .stat-change {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+            margin-top: 0.5rem;
+        }
+
+        .stat-change.positive {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .charts-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            height: 400px;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            background: var(--sky-blue);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: #0ea5e9;
+        }
+
+        .workflows-section {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.5rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .filters {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .filter-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .filter-select, .search-input {
+            background: var(--dark-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+            min-width: 150px;
+        }
+
+        .filter-select:focus, .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .workflows-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .workflow-card {
+            background: var(--dark-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .workflow-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary-color);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.1);
+        }
+
+        .workflow-link {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            margin-top: 0.75rem;
+            transition: all 0.2s ease;
+        }
+
+        .workflow-link:hover {
+            color: #5856eb;
+            text-decoration: underline;
+        }
+
+        .view-all-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+
+        .view-all-btn:hover {
+            background: #5856eb;
+        }
+
+        .workflow-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .workflow-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            background: var(--natural-green);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: #22c55e;
+            line-height: 1.4;
+        }
+
+        .platform-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .platform-youtube {
+            background: var(--warm-red);
+            color: white;
+        }
+
+        .platform-forum {
+            background: var(--natural-green);
+            color: white;
+        }
+
+        .platform-google {
+            background: var(--sunset-orange);
+            color: white;
+        }
+
+        .platform-unknown {
+            background: var(--deep-purple);
+            color: white;
+        }
+
+        .workflow-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .workflow-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .metric-item {
+            text-align: center;
+            padding: 0.75rem;
+            background: rgba(99, 102, 241, 0.05);
+            border-radius: 0.5rem;
+            border: 1px solid rgba(99, 102, 241, 0.1);
+        }
+
+        .metric-value {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            text-align: center;
+            padding: 3rem;
+            color: var(--danger-color);
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-content {
+                padding: 1rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .workflows-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filters {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-project-diagram"></i>
+                <span>n8n Analytics</span>
+            </div>
+        </div>
+        <nav class="nav-menu">
+            <a href="#" class="nav-item active" onclick="showSection('dashboard')">
+                <i class="fas fa-chart-line"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showSection('workflows')">
+                <i class="fas fa-play-circle"></i>
+                <span>Workflows</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showSection('analytics')">
+                <i class="fas fa-chart-bar"></i>
+                <span>Analytics</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showSection('platforms')">
+                <i class="fas fa-globe"></i>
+                <span>Platforms</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="header-title">n8n Workflow Popularity System</h1>
+                <p class="header-subtitle">Multi-platform workflow popularity tracking with real-time data from YouTube, n8n Forum & Google Trends</p>
+            </div>
+            <div class="header-actions">
+                <button class="dark-mode-toggle" onclick="toggleTheme()" title="Toggle Theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="export-btn" onclick="exportData()" title="Export Data">
+                    <i class="fas fa-download"></i>
+                    Export
+                </button>
+                <button class="refresh-btn" onclick="refreshData()">
+                    <i class="fas fa-sync-alt"></i>
+                    Refresh
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="dashboard-content">
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-value" id="totalWorkflows">-</div>
+                            <div class="stat-label">Total Workflows</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> +12.5%
+                            </div>
+                        </div>
+                        <div class="stat-icon" style="background: var(--gradient-1);">
+                            <i class="fas fa-project-diagram"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-value" id="youtubeCount">-</div>
+                            <div class="stat-label">YouTube Videos</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> +8.2%
+                            </div>
+                        </div>
+                        <div class="stat-icon" style="background: var(--gradient-2);">
+                            <i class="fab fa-youtube"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-value" id="forumCount">-</div>
+                            <div class="stat-label">Forum Posts</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> +15.7%
+                            </div>
+                        </div>
+                        <div class="stat-icon" style="background: var(--gradient-3);">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div>
+                            <div class="stat-value" id="trendsCount">-</div>
+                            <div class="stat-label">Trending Searches</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> +22.1%
+                            </div>
+                        </div>
+                        <div class="stat-icon" style="background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);">
+                            <i class="fas fa-search-plus"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-section">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Platform Distribution</h3>
+                    </div>
+                    <canvas id="platformChart"></canvas>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Geographic Distribution</h3>
+                    </div>
+                    <canvas id="countryChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Workflows Section -->
+            <div class="workflows-section">
+                <div class="section-header">
+                    <h2 class="chart-title">Popular Workflows</h2>
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        <div class="view-toggle">
+                            <button class="active" onclick="toggleView('grid')">
+                                <i class="fas fa-th"></i> Grid
+                            </button>
+                            <button onclick="toggleView('list')">
+                                <i class="fas fa-list"></i> List
+                            </button>
+                        </div>
+                        <button class="view-all-btn" onclick="viewAllWorkflows()">View All</button>
+                    </div>
+                </div>
+                
+                <div class="filters">
+                        <div class="filter-group">
+                            <label class="filter-label">Platform</label>
+                            <select class="filter-select" id="platformFilter">
+                                <option value="">All Platforms</option>
+                                <option value="YouTube">YouTube</option>
+                                <option value="Forum">n8n Forum</option>
+                                <option value="Google">Google Trends</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label class="filter-label">Country</label>
+                            <select class="filter-select" id="countryFilter">
+                                <option value="">All Countries</option>
+                                <option value="US">United States</option>
+                                <option value="IN">India</option>
+                                <option value="Global">Global</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group" style="position: relative;">
+                            <label class="filter-label">Search</label>
+                            <input type="text" class="search-input" id="searchInput" placeholder="Search workflows..." oninput="handleSearch()" onkeydown="handleSearchKeydown(event)">
+                            <div class="search-suggestions" id="searchSuggestions"></div>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label class="filter-label">Sort By</label>
+                            <select class="sort-select" id="sortSelect" onchange="handleSort()">
+                                <option value="updated">Recently Updated</option>
+                                <option value="views">Most Views</option>
+                                <option value="likes">Most Liked</option>
+                                <option value="name">Name (A-Z)</option>
+                                <option value="platform">Platform</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <button class="filter-select" onclick="toggleAdvancedFilters()" style="background: var(--primary-color); color: white;">
+                                <i class="fas fa-sliders-h"></i> Advanced
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Advanced Filters -->
+                    <div class="advanced-filters" id="advancedFilters">
+                        <div class="filter-group">
+                            <label class="filter-label">Min Views</label>
+                            <input type="number" class="filter-select" id="minViews" placeholder="0" onchange="applyFilters()">
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">Min Likes</label>
+                            <input type="number" class="filter-select" id="minLikes" placeholder="0" onchange="applyFilters()">
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">Date Range</label>
+                            <select class="filter-select" id="dateRange" onchange="applyFilters()">
+                                <option value="">All Time</option>
+                                <option value="7">Last 7 days</option>
+                                <option value="30">Last 30 days</option>
+                                <option value="90">Last 3 months</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">Integration Type</label>
+                            <select class="filter-select" id="integrationFilter" onchange="applyFilters()">
+                                <option value="">All Types</option>
+                                <option value="communication">Communication</option>
+                                <option value="data">Data Processing</option>
+                                <option value="marketing">Marketing</option>
+                                <option value="ecommerce">E-commerce</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="workflowsContainer">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <span>Loading workflows...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_BASE = 'http://localhost:8080/api';
+        
+        // Global variables
+        let allWorkflows = [];
+        let platformChart = null;
+        let countryChart = null;
+        let currentView = 'grid';
+        let currentSort = 'updated';
+        let bookmarkedWorkflows = JSON.parse(localStorage.getItem('bookmarkedWorkflows') || '[]');
+        
+        // Initialize Dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load data immediately
+            loadStatistics();
+            loadWorkflows();
+            setupFilters();
+            
+            // Ensure workflows are visible on load
+            setTimeout(() => {
+                if (allWorkflows.length > 0) {
+                    displayWorkflows(allWorkflows);
+                    // Update any count displays
+                    const headerTitle = document.querySelector('.header-title');
+                    if (headerTitle.textContent.includes('All Workflows')) {
+                        headerTitle.textContent = `All Workflows (${allWorkflows.length})`;
+                    }
+                }
+            }, 1000);
+            
+            // Load saved theme
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light') {
+                toggleTheme();
+            }
+            
+            // Setup filter event listeners
+            document.getElementById('platformFilter').addEventListener('change', applyFilters);
+            document.getElementById('countryFilter').addEventListener('change', applyFilters);
+            
+            // Hide search suggestions when clicking outside
+            document.addEventListener('click', function(event) {
+                if (!event.target.closest('.filter-group')) {
+                    document.getElementById('searchSuggestions').style.display = 'none';
+                }
+            });
+        });
+        
+        // Load Statistics
+        async function loadStatistics() {
+            try {
+                const response = await fetch(`${API_BASE}/workflows/statistics`);
+                if (!response.ok) throw new Error('Failed to load statistics');
+                
+                const data = await response.json();
+                
+                // Update statistics cards
+                updateStatCard('totalWorkflows', data.total_workflows || 0);
+                updateStatCard('youtubeCount', data.by_platform?.YouTube || 0);
+                updateStatCard('forumCount', data.by_platform?.Forum || 0);
+                updateStatCard('trendsCount', data.by_platform?.Google || 0);
+                
+                // Create charts
+                createPlatformChart(data.by_platform || {});
+                createCountryChart(data.by_country || {});
+                
+            } catch (error) {
+                console.error('Error loading statistics:', error);
+            }
+        }
+        
+        // Update Stat Card
+        function updateStatCard(elementId, value) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.textContent = value.toLocaleString();
+            }
+        }
+        
+        // Load Workflows with retry mechanism
+        async function loadWorkflows(retryCount = 0) {
+            try {
+                const response = await fetch(`${API_BASE}/workflows?limit=100`);
+                if (!response.ok) throw new Error('Failed to load workflows');
+                
+                const data = await response.json();
+                console.log('Workflows loaded:', data);
+                
+                if (data.success && data.data && data.data.length > 0) {
+                    allWorkflows = data.data;
+                    displayWorkflows(allWorkflows);
+                    showNotification(`Loaded ${data.data.length} workflows successfully!`, 'success');
+                    
+                    // Update header if we're on workflows page
+                    const headerTitle = document.querySelector('.header-title');
+                    if (headerTitle.textContent.includes('All Workflows')) {
+                        headerTitle.textContent = `All Workflows (${data.data.length})`;
+                    }
+                } else if (retryCount < 3) {
+                    // Retry loading
+                    setTimeout(() => loadWorkflows(retryCount + 1), 2000);
+                    document.getElementById('workflowsContainer').innerHTML = 
+                        `<div class="loading">Retrying... (${retryCount + 1}/3)</div>`;
+                } else {
+                    document.getElementById('workflowsContainer').innerHTML = 
+                        '<div class="error"><i class="fas fa-exclamation-triangle"></i> No workflow data available</div>';
+                }
+                
+            } catch (error) {
+                console.error('Error loading workflows:', error);
+                if (retryCount < 3) {
+                    setTimeout(() => loadWorkflows(retryCount + 1), 2000);
+                    document.getElementById('workflowsContainer').innerHTML = 
+                        `<div class="loading">Connection error, retrying... (${retryCount + 1}/3)</div>`;
+                } else {
+                    document.getElementById('workflowsContainer').innerHTML = 
+                        '<div class="error"><i class="fas fa-exclamation-triangle"></i> Failed to load workflows after 3 attempts</div>';
+                }
+            }
+        }
+        
+        // Display Workflows (Enhanced)
+        function displayWorkflows(workflows) {
+            const container = document.getElementById('workflowsContainer');
+            
+            if (!workflows || workflows.length === 0) {
+                container.innerHTML = '<div class="loading">No workflows found</div>';
+                return;
+            }
+            
+            try {
+                if (currentView === 'grid') {
+                    const html = workflows.map(workflow => createWorkflowCard(workflow)).join('');
+                    container.innerHTML = `<div class="workflows-grid">${html}</div>`;
+                } else {
+                    const html = workflows.map(workflow => createWorkflowListItem(workflow)).join('');
+                    container.innerHTML = `<div class="workflows-list">${html}</div>`;
+                }
+                
+                // Update bookmark buttons after rendering
+                setTimeout(updateBookmarkButtons, 100);
+            } catch (error) {
+                console.error('Error creating workflow cards:', error);
+                container.innerHTML = '<div class="error">Error displaying workflows: ' + error.message + '</div>';
+            }
+        }
+        
+        // Create Workflow Card
+        function createWorkflowCard(workflow) {
+            const platformClass = `platform-${workflow.platform?.toLowerCase() || 'unknown'}`;
+            const metrics = workflow.popularity_metrics || {};
+            
+            return `
+                <div class="workflow-card">
+                    <div class="workflow-header">
+                        <div class="workflow-title">${workflow.workflow || 'Untitled Workflow'}</div>
+                        <span class="platform-badge ${platformClass}">${workflow.platform || 'Unknown'}</span>
+                    </div>
+                    
+                    <div class="workflow-meta">
+                        <div class="meta-item">
+                            <i class="fas fa-globe"></i>
+                            <span>${workflow.country || 'Global'}</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span>${formatDate(workflow.last_updated)}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="workflow-metrics">
+                        ${createMetrics(metrics, workflow.platform)}
+                    </div>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem;">
+                        <div style="display: flex; gap: 0.5rem;">
+                            ${workflow.url ? `
+                                <a href="${workflow.url}" target="_blank" class="workflow-link">
+                                    <i class="fas fa-external-link-alt"></i>
+                                    Search ${workflow.platform}
+                                </a>
+                            ` : ''}
+                            <a href="#" onclick="showWorkflowDetails('${workflow.workflow?.replace(/'/g, "\\'")}', '${workflow.platform}')" class="workflow-link">
+                                <i class="fas fa-info-circle"></i>
+                                View Details
+                            </a>
+                        </div>
+                        <div class="workflow-actions">
+                            <button class="action-btn bookmark-btn" onclick="bookmarkWorkflow('${workflow.workflow?.replace(/'/g, "\\'")}')">
+                                <i class="fas fa-bookmark"></i>
+                            </button>
+                            <button class="action-btn share-btn" onclick="shareWorkflow('${workflow.workflow?.replace(/'/g, "\\'")}')">
+                                <i class="fas fa-share"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Create Metrics
+        function createMetrics(metrics, platform) {
+            const metricItems = [];
+            
+            // Handle empty or null metrics
+            if (!metrics || typeof metrics !== 'object') {
+                return `
+                    <div class="metric-item">
+                        <div class="metric-value">N/A</div>
+                        <div class="metric-label">No Metrics</div>
+                    </div>
+                `;
+            }
+            
+            if (metrics.views) {
+                metricItems.push(`
+                    <div class="metric-item">
+                        <div class="metric-value">${formatNumber(metrics.views)}</div>
+                        <div class="metric-label">Views</div>
+                    </div>
+                `);
+            }
+            
+            if (metrics.likes) {
+                metricItems.push(`
+                    <div class="metric-item">
+                        <div class="metric-value">${formatNumber(metrics.likes)}</div>
+                        <div class="metric-label">Likes</div>
+                    </div>
+                `);
+            }
+            
+            if (metrics.comments) {
+                metricItems.push(`
+                    <div class="metric-item">
+                        <div class="metric-value">${formatNumber(metrics.comments)}</div>
+                        <div class="metric-label">Comments</div>
+                    </div>
+                `);
+            }
+            
+            if (metrics.replies) {
+                metricItems.push(`
+                    <div class="metric-item">
+                        <div class="metric-value">${formatNumber(metrics.replies)}</div>
+                        <div class="metric-label">Replies</div>
+                    </div>
+                `);
+            }
+            
+            if (metrics.search_interest) {
+                metricItems.push(`
+                    <div class="metric-item">
+                        <div class="metric-value">${metrics.search_interest}%</div>
+                        <div class="metric-label">Interest</div>
+                    </div>
+                `);
+            }
+            
+            // If no metrics found, show platform-specific placeholder
+            if (metricItems.length === 0) {
+                const platformMetric = platform === 'YouTube' ? 'Views' : 
+                                    platform === 'Forum' ? 'Replies' : 'Interest';
+                metricItems.push(`
+                    <div class="metric-item">
+                        <div class="metric-value">-</div>
+                        <div class="metric-label">${platformMetric}</div>
+                    </div>
+                `);
+            }
+            
+            return metricItems.join('');
+        }
+        
+        // Create Platform Chart
+        function createPlatformChart(data) {
+            const ctx = document.getElementById('platformChart').getContext('2d');
+            
+            if (platformChart) platformChart.destroy();
+            
+            platformChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(data),
+                    datasets: [{
+                        data: Object.values(data),
+                        backgroundColor: ['#ef4444', '#10b981', '#f59e0b'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#cbd5e1',
+                                padding: 20,
+                                usePointStyle: true
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Create Country Chart
+        function createCountryChart(data) {
+            const ctx = document.getElementById('countryChart').getContext('2d');
+            
+            if (countryChart) countryChart.destroy();
+            
+            countryChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(data),
+                    datasets: [{
+                        label: 'Workflows',
+                        data: Object.values(data),
+                        backgroundColor: '#6366f1',
+                        borderRadius: 8,
+                        borderSkipped: false,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: '#334155'
+                            },
+                            ticks: {
+                                color: '#cbd5e1'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: '#334155'
+                            },
+                            ticks: {
+                                color: '#cbd5e1'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Setup Filters
+        function setupFilters() {
+            const platformFilter = document.getElementById('platformFilter');
+            const countryFilter = document.getElementById('countryFilter');
+            const searchFilter = document.getElementById('searchFilter');
+            
+            function applyFilters() {
+                let filtered = allWorkflows;
+                
+                if (platformFilter.value) {
+                    filtered = filtered.filter(w => w.platform === platformFilter.value);
+                }
+                
+                if (countryFilter.value) {
+                    filtered = filtered.filter(w => w.country === countryFilter.value);
+                }
+                
+                if (searchFilter.value) {
+                    const search = searchFilter.value.toLowerCase();
+                    filtered = filtered.filter(w => 
+                        w.workflow?.toLowerCase().includes(search) ||
+                        w.tags?.some(tag => tag.toLowerCase().includes(search))
+                    );
+                }
+                
+                displayWorkflows(filtered);
+            }
+            
+            platformFilter.addEventListener('change', applyFilters);
+            countryFilter.addEventListener('change', applyFilters);
+            searchFilter.addEventListener('input', applyFilters);
+        }
+        
+        // Utility Functions
+        function formatNumber(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return num.toString();
+        }
+        
+        function formatDate(dateString) {
+            if (!dateString) return 'Unknown';
+            const date = new Date(dateString);
+            return date.toLocaleDateString();
+        }
+        
+        // Refresh Data
+        function refreshData() {
+            const btn = document.querySelector('.refresh-btn');
+            const icon = btn.querySelector('i');
+            
+            icon.style.animation = 'spin 1s linear infinite';
+            
+            Promise.all([loadStatistics(), loadWorkflows()])
+                .finally(() => {
+                    setTimeout(() => {
+                        icon.style.animation = '';
+                    }, 1000);
+                });
+        }
+        
+        // Navigation Functions
+        function showSection(sectionName) {
+            // Remove active class from all nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Add active class to clicked item
+            event.target.closest('.nav-item').classList.add('active');
+            
+            // Update header title and show appropriate content
+            const headerTitle = document.querySelector('.header-title');
+            const dashboardContent = document.querySelector('.dashboard-content');
+            
+            // Hide all sections first
+            const sections = ['stats-grid', 'charts-section', 'workflows-section'];
+            sections.forEach(sectionClass => {
+                const element = document.querySelector('.' + sectionClass);
+                if (element) element.style.display = 'none';
+            });
+            
+            switch(sectionName) {
+                case 'dashboard':
+                    headerTitle.textContent = 'n8n Workflow Popularity System';
+                    // Show all dashboard sections
+                    sections.forEach(sectionClass => {
+                        const element = document.querySelector('.' + sectionClass);
+                        if (element) element.style.display = '';
+                    });
+                    break;
+                    
+                case 'workflows':
+                    // Show only workflows section
+                    document.querySelector('.workflows-section').style.display = '';
+                    // Load and display workflows immediately
+                    viewAllWorkflows();
+                    break;
+                    
+                case 'analytics':
+                    headerTitle.textContent = 'Popularity Analytics & Insights';
+                    // Show stats and charts only
+                    document.querySelector('.stats-grid').style.display = '';
+                    document.querySelector('.charts-section').style.display = '';
+                    showAnalyticsView();
+                    break;
+                    
+                case 'platforms':
+                    headerTitle.textContent = 'Multi-Platform Overview';
+                    // Show platform-specific view
+                    document.querySelector('.charts-section').style.display = '';
+                    showPlatformsView();
+                    break;
+            }
+        }
+        
+        // Show Analytics View
+        function showAnalyticsView() {
+            const workflowsSection = document.querySelector('.workflows-section');
+            workflowsSection.style.display = '';
+            
+            // Create analytics-specific content
+            const analyticsContent = `
+                <div class="section-header">
+                    <h2 class="chart-title">Detailed Analytics</h2>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                    <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 1rem; padding: 1.5rem;">
+                        <h4 style="color: var(--text-primary); margin-bottom: 1rem;">Top Performing Workflows</h4>
+                        <div id="topWorkflows">Loading...</div>
+                    </div>
+                    
+                    <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 1rem; padding: 1.5rem;">
+                        <h4 style="color: var(--text-primary); margin-bottom: 1rem;">Engagement Trends</h4>
+                        <div id="engagementTrends">
+                            <p style="color: var(--text-secondary);">• YouTube: High video engagement</p>
+                            <p style="color: var(--text-secondary);">• Forum: Active community discussions</p>
+                            <p style="color: var(--text-secondary);">• Google: Rising search interest</p>
+                        </div>
+                    </div>
+                    
+                    <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 1rem; padding: 1.5rem;">
+                        <h4 style="color: var(--text-primary); margin-bottom: 1rem;">Popular Integration Types</h4>
+                        <div id="integrationTypes">
+                            <p style="color: var(--text-secondary);">• Communication: 35%</p>
+                            <p style="color: var(--text-secondary);">• Data Processing: 28%</p>
+                            <p style="color: var(--text-secondary);">• Marketing: 22%</p>
+                            <p style="color: var(--text-secondary);">• E-commerce: 15%</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('workflowsContainer').innerHTML = analyticsContent;
+            
+            // Load top workflows
+            loadTopWorkflows();
+        }
+        
+        // Show Platforms View
+        function showPlatformsView() {
+            const workflowsSection = document.querySelector('.workflows-section');
+            workflowsSection.style.display = '';
+            
+            const platformsContent = `
+                <div class="section-header">
+                    <h2 class="chart-title">Platform Overview</h2>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 1.5rem;">
+                    <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 1rem; padding: 1.5rem;">
+                        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+                            <i class="fab fa-youtube" style="color: #ef4444; font-size: 1.5rem;"></i>
+                            <h3 style="color: var(--text-primary); margin: 0;">YouTube</h3>
+                        </div>
+                        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Video tutorials and demonstrations of n8n workflows</p>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div style="text-align: center;">
+                                <div style="font-size: 1.5rem; font-weight: bold; color: var(--primary-color);" id="youtubeTotal">-</div>
+                                <div style="font-size: 0.875rem; color: var(--text-secondary);">Total Videos</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 1.5rem; font-weight: bold; color: var(--success-color);">High</div>
+                                <div style="font-size: 0.875rem; color: var(--text-secondary);">Engagement</div>
+                            </div>
+                        </div>
+                        <button onclick="filterByPlatform('YouTube')" style="width: 100%; margin-top: 1rem; background: var(--primary-color); color: white; border: none; padding: 0.75rem; border-radius: 0.5rem; cursor: pointer;">
+                            View YouTube Workflows
+                        </button>
+                    </div>
+                    
+                    <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 1rem; padding: 1.5rem;">
+                        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+                            <i class="fas fa-comments" style="color: #10b981; font-size: 1.5rem;"></i>
+                            <h3 style="color: var(--text-primary); margin: 0;">n8n Forum</h3>
+                        </div>
+                        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Community discussions and workflow sharing</p>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div style="text-align: center;">
+                                <div style="font-size: 1.5rem; font-weight: bold; color: var(--primary-color);" id="forumTotal">-</div>
+                                <div style="font-size: 0.875rem; color: var(--text-secondary);">Forum Posts</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 1.5rem; font-weight: bold; color: var(--success-color);">Active</div>
+                                <div style="font-size: 0.875rem; color: var(--text-secondary);">Community</div>
+                            </div>
+                        </div>
+                        <button onclick="filterByPlatform('Forum')" style="width: 100%; margin-top: 1rem; background: var(--success-color); color: white; border: none; padding: 0.75rem; border-radius: 0.5rem; cursor: pointer;">
+                            View Forum Discussions
+                        </button>
+                    </div>
+                    
+                    <div style="background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 1rem; padding: 1.5rem;">
+                        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+                            <i class="fas fa-search-plus" style="color: #f59e0b; font-size: 1.5rem;"></i>
+                            <h3 style="color: var(--text-primary); margin: 0;">Google Trends</h3>
+                        </div>
+                        <p style="color: var(--text-secondary); margin-bottom: 1rem;">Search trends and popularity metrics</p>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div style="text-align: center;">
+                                <div style="font-size: 1.5rem; font-weight: bold; color: var(--primary-color);" id="trendsTotal">-</div>
+                                <div style="font-size: 0.875rem; color: var(--text-secondary);">Search Terms</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 1.5rem; font-weight: bold; color: var(--warning-color);">Rising</div>
+                                <div style="font-size: 0.875rem; color: var(--text-secondary);">Interest</div>
+                            </div>
+                        </div>
+                        <button onclick="filterByPlatform('Google')" style="width: 100%; margin-top: 1rem; background: var(--warning-color); color: white; border: none; padding: 0.75rem; border-radius: 0.5rem; cursor: pointer;">
+                            View Search Trends
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('workflowsContainer').innerHTML = platformsContent;
+            
+            // Update platform counts
+            updatePlatformCounts();
+        }
+        
+        // Filter by Platform
+        function filterByPlatform(platform) {
+            // Switch to workflows view
+            showSection('workflows');
+            
+            // Apply platform filter
+            document.getElementById('platformFilter').value = platform;
+            
+            // Trigger filter
+            const filtered = allWorkflows.filter(w => w.platform === platform);
+            displayWorkflows(filtered);
+            
+            // Update header
+            document.querySelector('.header-title').textContent = `${platform} Workflows (${filtered.length})`;
+        }
+        
+        // Load Top Workflows for Analytics
+        function loadTopWorkflows() {
+            const topWorkflowsContainer = document.getElementById('topWorkflows');
+            
+            if (allWorkflows.length > 0) {
+                // Sort by engagement (views, likes, etc.)
+                const sortedWorkflows = [...allWorkflows]
+                    .sort((a, b) => {
+                        const aViews = a.popularity_metrics?.views || 0;
+                        const bViews = b.popularity_metrics?.views || 0;
+                        return bViews - aViews;
+                    })
+                    .slice(0, 5);
+                
+                const html = sortedWorkflows.map((workflow, index) => `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid var(--border-color);">
+                        <div>
+                            <div style="font-weight: 600; color: var(--text-primary);">${index + 1}. ${workflow.workflow}</div>
+                            <div style="font-size: 0.875rem; color: var(--text-secondary);">${workflow.platform}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-weight: 600; color: var(--primary-color);">${formatNumber(workflow.popularity_metrics?.views || 0)}</div>
+                            <div style="font-size: 0.875rem; color: var(--text-secondary);">views</div>
+                        </div>
+                    </div>
+                `).join('');
+                
+                topWorkflowsContainer.innerHTML = html;
+            } else {
+                topWorkflowsContainer.innerHTML = '<p style="color: var(--text-secondary);">Loading workflows...</p>';
+            }
+        }
+        
+        // Update Platform Counts
+        function updatePlatformCounts() {
+            fetch(`${API_BASE}/workflows/statistics`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.by_platform) {
+                        document.getElementById('youtubeTotal').textContent = (data.by_platform.YouTube || 0).toLocaleString();
+                        document.getElementById('forumTotal').textContent = (data.by_platform.Forum || 0).toLocaleString();
+                        document.getElementById('trendsTotal').textContent = (data.by_platform.Google || 0).toLocaleString();
+                    }
+                })
+                .catch(error => console.error('Error loading platform counts:', error));
+        }
+        
+        // View All Workflows
+        function viewAllWorkflows() {
+            // Update header immediately with current count
+            const currentCount = allWorkflows.length;
+            document.querySelector('.header-title').textContent = `All Workflows (${currentCount})`;
+            
+            // Display current workflows immediately
+            if (allWorkflows.length > 0) {
+                displayWorkflows(allWorkflows);
+            }
+            
+            // Load more workflows in background
+            fetch(`${API_BASE}/workflows?limit=200`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.data) {
+                        allWorkflows = data.data;
+                        displayWorkflows(allWorkflows);
+                        
+                        // Update header with final count
+                        document.querySelector('.header-title').textContent = `All Workflows (${allWorkflows.length})`;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading all workflows:', error);
+                });
+        }
+        
+        // Show Workflow Details
+        function showWorkflowDetails(workflowName, platform) {
+            const suggestions = getWorkflowSuggestions(workflowName, platform);
+            
+            const modal = `
+                <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); z-index: 10000; display: flex; align-items: center; justify-content: center;" onclick="this.remove()">
+                    <div style="background: var(--card-bg); border-radius: 1rem; padding: 2rem; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto;" onclick="event.stopPropagation()">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                            <h3 style="color: var(--text-primary); margin: 0;">${workflowName}</h3>
+                            <button onclick="this.closest('div').remove()" style="background: none; border: none; color: var(--text-secondary); font-size: 1.5rem; cursor: pointer;">&times;</button>
+                        </div>
+                        
+                        <div style="margin-bottom: 1.5rem;">
+                            <span style="background: var(--primary-color); color: white; padding: 0.25rem 0.75rem; border-radius: 1rem; font-size: 0.75rem;">${platform}</span>
+                        </div>
+                        
+                        <div style="margin-bottom: 1.5rem;">
+                            <h4 style="color: var(--text-primary); margin-bottom: 1rem;">Suggested Resources:</h4>
+                            ${suggestions}
+                        </div>
+                        
+                        <div style="display: flex; gap: 1rem;">
+                            <button onclick="this.closest('div').remove()" style="background: var(--border-color); color: var(--text-primary); border: none; padding: 0.75rem 1.5rem; border-radius: 0.5rem; cursor: pointer;">Close</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modal);
+        }
+        
+        // Get Workflow Suggestions
+        function getWorkflowSuggestions(workflowName, platform) {
+            const suggestions = [];
+            
+            // YouTube suggestions
+            suggestions.push(`
+                <div style="margin-bottom: 1rem; padding: 1rem; background: var(--dark-bg); border-radius: 0.5rem;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                        <i class="fab fa-youtube" style="color: #ef4444;"></i>
+                        <strong>YouTube Search</strong>
+                    </div>
+                    <a href="https://www.youtube.com/results?search_query=n8n+${encodeURIComponent(workflowName)}" target="_blank" style="color: var(--primary-color); text-decoration: none;">
+                        Search for "${workflowName}" tutorials on YouTube
+                    </a>
+                </div>
+            `);
+            
+            // n8n Community suggestions
+            suggestions.push(`
+                <div style="margin-bottom: 1rem; padding: 1rem; background: var(--dark-bg); border-radius: 0.5rem;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                        <i class="fas fa-comments" style="color: #10b981;"></i>
+                        <strong>n8n Community</strong>
+                    </div>
+                    <a href="https://community.n8n.io/search?q=${encodeURIComponent(workflowName)}" target="_blank" style="color: var(--primary-color); text-decoration: none;">
+                        Find discussions about "${workflowName}" in the community
+                    </a>
+                </div>
+            `);
+            
+            // n8n Documentation
+            suggestions.push(`
+                <div style="margin-bottom: 1rem; padding: 1rem; background: var(--dark-bg); border-radius: 0.5rem;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                        <i class="fas fa-book" style="color: var(--primary-color);"></i>
+                        <strong>n8n Documentation</strong>
+                    </div>
+                    <a href="https://docs.n8n.io/" target="_blank" style="color: var(--primary-color); text-decoration: none;">
+                        Browse official n8n documentation and examples
+                    </a>
+                </div>
+            `);
+            
+            // Template Library
+            suggestions.push(`
+                <div style="margin-bottom: 1rem; padding: 1rem; background: var(--dark-bg); border-radius: 0.5rem;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                        <i class="fas fa-layer-group" style="color: #f59e0b;"></i>
+                        <strong>n8n Templates</strong>
+                    </div>
+                    <a href="https://n8n.io/workflows/" target="_blank" style="color: var(--primary-color); text-decoration: none;">
+                        Explore ready-made workflow templates
+                    </a>
+                </div>
+            `);
+            
+            return suggestions.join('');
+        }
+        
+        // Enhanced Features
+        
+        // View Toggle
+        function toggleView(view) {
+            currentView = view;
+            
+            // Update button states
+            document.querySelectorAll('.view-toggle button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Re-display workflows with new view
+            displayWorkflows(allWorkflows);
+        }
+        
+        
+        // Create List View Item
+        function createWorkflowListItem(workflow) {
+            const metrics = workflow.popularity_metrics || {};
+            const views = formatNumber(metrics.views || 0);
+            const likes = formatNumber(metrics.likes || 0);
+            
+            return `
+                <div class="workflow-list-item">
+                    <div class="workflow-list-content">
+                        <div>
+                            <div style="font-weight: 600; color: var(--text-primary);">${workflow.workflow}</div>
+                            <div style="font-size: 0.875rem; color: var(--text-secondary);">${workflow.platform} • ${workflow.country}</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-weight: 600; color: var(--primary-color);">${views}</div>
+                            <div style="font-size: 0.875rem; color: var(--text-secondary);">Views</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-weight: 600; color: var(--success-color);">${likes}</div>
+                            <div style="font-size: 0.875rem; color: var(--text-secondary);">Likes</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 0.875rem; color: var(--text-secondary);">${formatDate(workflow.last_updated)}</div>
+                        </div>
+                        <div class="workflow-actions">
+                            <button class="action-btn bookmark-btn" onclick="bookmarkWorkflow('${workflow.workflow?.replace(/'/g, "\\'")}')">
+                                <i class="fas fa-bookmark"></i>
+                            </button>
+                            <button class="action-btn share-btn" onclick="shareWorkflow('${workflow.workflow?.replace(/'/g, "\\'")}')">
+                                <i class="fas fa-share"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Advanced Search with Suggestions
+        function handleSearch() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const suggestions = document.getElementById('searchSuggestions');
+            
+            if (searchTerm.length < 2) {
+                suggestions.style.display = 'none';
+                return;
+            }
+            
+            // Generate suggestions from existing workflows
+            const uniqueSuggestions = new Set();
+            allWorkflows.forEach(workflow => {
+                if (workflow.workflow.toLowerCase().includes(searchTerm)) {
+                    uniqueSuggestions.add(workflow.workflow);
+                }
+                workflow.tags?.forEach(tag => {
+                    if (tag.toLowerCase().includes(searchTerm)) {
+                        uniqueSuggestions.add(tag);
+                    }
+                });
+            });
+            
+            const suggestionsList = Array.from(uniqueSuggestions).slice(0, 5);
+            
+            if (suggestionsList.length > 0) {
+                suggestions.innerHTML = suggestionsList.map(suggestion => 
+                    `<div class="search-suggestion" onclick="selectSuggestion('${suggestion}')">${suggestion}</div>`
+                ).join('');
+                suggestions.style.display = 'block';
+            } else {
+                suggestions.style.display = 'none';
+            }
+        }
+        
+        function selectSuggestion(suggestion) {
+            document.getElementById('searchInput').value = suggestion;
+            document.getElementById('searchSuggestions').style.display = 'none';
+            applyFilters();
+        }
+        
+        function handleSearchKeydown(event) {
+            if (event.key === 'Enter') {
+                document.getElementById('searchSuggestions').style.display = 'none';
+                applyFilters();
+            }
+        }
+        
+        // Advanced Filters
+        function toggleAdvancedFilters() {
+            const filters = document.getElementById('advancedFilters');
+            filters.classList.toggle('show');
+        }
+        
+        function applyFilters() {
+            let filtered = [...allWorkflows];
+            
+            // Basic filters
+            const platform = document.getElementById('platformFilter').value;
+            const country = document.getElementById('countryFilter').value;
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            
+            // Advanced filters
+            const minViews = parseInt(document.getElementById('minViews').value) || 0;
+            const minLikes = parseInt(document.getElementById('minLikes').value) || 0;
+            const dateRange = document.getElementById('dateRange').value;
+            
+            if (platform) {
+                filtered = filtered.filter(w => w.platform === platform);
+            }
+            
+            if (country) {
+                filtered = filtered.filter(w => w.country === country || w.country === 'Global');
+            }
+            
+            if (search) {
+                filtered = filtered.filter(w => 
+                    w.workflow.toLowerCase().includes(search) ||
+                    w.tags?.some(tag => tag.toLowerCase().includes(search))
+                );
+            }
+            
+            if (minViews > 0) {
+                filtered = filtered.filter(w => (w.popularity_metrics?.views || 0) >= minViews);
+            }
+            
+            if (minLikes > 0) {
+                filtered = filtered.filter(w => (w.popularity_metrics?.likes || 0) >= minLikes);
+            }
+            
+            if (dateRange) {
+                const cutoffDate = new Date();
+                cutoffDate.setDate(cutoffDate.getDate() - parseInt(dateRange));
+                filtered = filtered.filter(w => new Date(w.last_updated) >= cutoffDate);
+            }
+            
+            // Apply sorting
+            handleSort(filtered);
+        }
+        
+        // Enhanced Sorting
+        function handleSort(workflows = null) {
+            const sortBy = document.getElementById('sortSelect').value;
+            const toSort = workflows || allWorkflows;
+            
+            let sorted = [...toSort];
+            
+            switch (sortBy) {
+                case 'views':
+                    sorted.sort((a, b) => (b.popularity_metrics?.views || 0) - (a.popularity_metrics?.views || 0));
+                    break;
+                case 'likes':
+                    sorted.sort((a, b) => (b.popularity_metrics?.likes || 0) - (a.popularity_metrics?.likes || 0));
+                    break;
+                case 'name':
+                    sorted.sort((a, b) => a.workflow.localeCompare(b.workflow));
+                    break;
+                case 'platform':
+                    sorted.sort((a, b) => a.platform.localeCompare(b.platform));
+                    break;
+                default: // updated
+                    sorted.sort((a, b) => new Date(b.last_updated) - new Date(a.last_updated));
+            }
+            
+            displayWorkflows(sorted);
+        }
+        
+        // Bookmark System
+        function bookmarkWorkflow(workflowName) {
+            if (bookmarkedWorkflows.includes(workflowName)) {
+                bookmarkedWorkflows = bookmarkedWorkflows.filter(name => name !== workflowName);
+                showNotification('Bookmark removed', 'warning');
+            } else {
+                bookmarkedWorkflows.push(workflowName);
+                showNotification('Workflow bookmarked!', 'success');
+            }
+            
+            localStorage.setItem('bookmarkedWorkflows', JSON.stringify(bookmarkedWorkflows));
+            updateBookmarkButtons();
+        }
+        
+        function updateBookmarkButtons() {
+            document.querySelectorAll('.bookmark-btn').forEach(btn => {
+                const workflowName = btn.getAttribute('onclick').match(/'([^']+)'/)[1];
+                if (bookmarkedWorkflows.includes(workflowName)) {
+                    btn.style.background = '#d97706';
+                    btn.innerHTML = '<i class="fas fa-bookmark"></i>';
+                } else {
+                    btn.style.background = 'var(--warning-color)';
+                    btn.innerHTML = '<i class="far fa-bookmark"></i>';
+                }
+            });
+        }
+        
+        // Share System
+        function shareWorkflow(workflowName) {
+            if (navigator.share) {
+                navigator.share({
+                    title: `n8n Workflow: ${workflowName}`,
+                    text: `Check out this n8n workflow: ${workflowName}`,
+                    url: window.location.href
+                });
+            } else {
+                // Fallback to clipboard
+                navigator.clipboard.writeText(`${workflowName} - ${window.location.href}`);
+                showNotification('Workflow link copied to clipboard!', 'success');
+            }
+        }
+        
+        // Theme Toggle
+        function toggleTheme() {
+            const root = document.documentElement;
+            const themeToggle = document.querySelector('.dark-mode-toggle i');
+            
+            if (root.style.getPropertyValue('--dark-bg') === '#0f172a') {
+                // Switch to light theme
+                root.style.setProperty('--dark-bg', '#f8fafc');
+                root.style.setProperty('--card-bg', '#ffffff');
+                root.style.setProperty('--text-primary', '#1e293b');
+                root.style.setProperty('--text-secondary', '#64748b');
+                root.style.setProperty('--border-color', '#e2e8f0');
+                themeToggle.className = 'fas fa-sun';
+                localStorage.setItem('theme', 'light');
+            } else {
+                // Switch to dark theme
+                root.style.setProperty('--dark-bg', '#0f172a');
+                root.style.setProperty('--card-bg', '#1e293b');
+                root.style.setProperty('--text-primary', '#f1f5f9');
+                root.style.setProperty('--text-secondary', '#94a3b8');
+                root.style.setProperty('--border-color', '#334155');
+                themeToggle.className = 'fas fa-moon';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+        
+        // Export Data
+        function exportData() {
+            const dataToExport = {
+                workflows: allWorkflows,
+                exportDate: new Date().toISOString(),
+                totalCount: allWorkflows.length
+            };
+            
+            const blob = new Blob([JSON.stringify(dataToExport, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `n8n-workflows-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showNotification('Data exported successfully!', 'success');
+        }
+        
+        // Notification System
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'times' : 'exclamation'}-circle"></i>
+                ${message}
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.classList.add('show'), 100);
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => document.body.removeChild(notification), 300);
+            }, 3000);
+        }
+        
+        
+        // Auto-refresh every 60 seconds
+        setInterval(refreshData, 60000);
+    </script>
+</body>
+</html>
